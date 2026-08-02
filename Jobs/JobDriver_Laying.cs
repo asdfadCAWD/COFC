@@ -1,0 +1,67 @@
+using System.Collections.Generic;
+using COF_Torture.Things;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace COF_Torture.Jobs
+{
+    
+    public class JobDriver_Laying : JobDriver
+    {
+        public Building_Bed Thing => job.GetTarget(TargetIndex.A).Thing as Building_Bed;
+
+        public override bool TryMakePreToilReservations(bool errorOnFailed) =>
+            Thing != null &&
+            pawn.Reserve((LocalTargetInfo)(Thing)Thing, job, Thing.SleepingSlotsCount, 0,
+                errorOnFailed: errorOnFailed);
+
+        /*public override bool CanBeginNowWhileLyingDown()
+        {
+            return pawn.health.hediffSet.HasHediff(COF_Torture.Hediffs.HediffDefOf.COF_Torture_Fixed);
+        }*/
+
+
+        protected override IEnumerable<Toil> MakeNewToils()
+        {
+            bool hasBed = Thing != null;
+            yield return Toils_LayDown.LayDown(TargetIndex.A, hasBed, false,
+                noBedLayingPosture: PawnPosture.LayingInBed);
+        }
+        
+        public override Rot4 ForcedLayingRotation
+        {
+            get
+            {
+                Building_TortureBed thing = (Building_TortureBed)job.GetTarget(TargetIndex.A).Thing;
+                if (thing != null)
+                {
+                    if (thing.def is Building_TortureBedDef d)
+                        return d.pawnUsingRot;
+                }
+
+                return base.ForcedLayingRotation;
+            }
+        }
+
+        //绘制偏移
+        /*public override Vector3 ForcedBodyOffset
+        {
+            get
+            {
+                Building_TortureBed thing = (Building_TortureBed)job.GetTarget(TargetIndex.A).Thing;
+                if (thing != null)
+                {
+                    var d = thing.def as Building_TortureBed_Def;
+                    if (d != null)
+                    {
+                        //Log.Message("1");
+                        return new Vector3(0, 0, d.shiftPawnDrawPosZ);
+                    }
+                }
+
+                return base.ForcedBodyOffset;
+            }
+        }*/
+    }
+}
